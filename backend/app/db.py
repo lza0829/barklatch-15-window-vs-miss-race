@@ -14,9 +14,14 @@ def connect() -> sqlite3.Connection:
 
 
 @contextmanager
-def db():
+def db(immediate: bool = False):
+    """事务上下文。immediate=True 时先 BEGIN IMMEDIATE 抢写锁再读写，
+    关窗/关缺等对撞写口用它把双人并发串行化：后到者看到前者落定后的终态。"""
     conn = connect()
     try:
+        if immediate:
+            conn.isolation_level = None
+            conn.execute("BEGIN IMMEDIATE")
         yield conn
         conn.commit()
     except Exception:
@@ -88,6 +93,31 @@ def init_schema(conn: sqlite3.Connection) -> None:
           ref TEXT,
           detail TEXT NOT NULL,
           at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS collision_bucket (
+          id INTEGER PRIMARY KEY,
+          board_id INTEGER NOT NULL,
+          window_id INTEGER,
+          ledger_id INTEGER,
+          rule TEXT NOT NULL,
+          winner TEXT NOT NULL,
+          loser_receipt TEXT NOT NULL,
+          account_id INTEGER,
+          detail TEXT NOT NULL,
+          at TEXT NOT NULL,
+          FOREIGN KEY(board_id) REFERENCES boards(id)
+        );
+        CREATE TABLE IF NOT EXISTS unclosed_accounts (
+          id INTEGER PRIMARY KEY,
+          board_id INTEGER NOT NULL,
+          ledger_id INTEGER NOT NULL,
+          window_id INTEGER,
+          status TEXT NOT NULL,
+          opened_at TEXT NOT NULL,
+          settled_at TEXT,
+          detail TEXT NOT NULL,
+          FOREIGN KEY(board_id) REFERENCES boards(id),
+          FOREIGN KEY(ledger_id) REFERENCES miss_ledgers(id)
         );
         CREATE TABLE IF NOT EXISTS settings (
           key TEXT PRIMARY KEY,

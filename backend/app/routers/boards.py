@@ -15,8 +15,19 @@ class BoardIn(BaseModel):
 
 @router.get("/板卡")
 def list_boards():
+    """板卡册 + 开窗/待补/挂账旁读，同屏可对。"""
     with db() as conn:
-        return rows_to_list(conn.execute("SELECT * FROM boards ORDER BY id").fetchall())
+        return rows_to_list(
+            conn.execute(
+                """
+                SELECT b.*,
+                  (SELECT COUNT(*) FROM reset_windows w WHERE w.board_id=b.id AND w.status='开窗') AS 开窗数,
+                  (SELECT COUNT(*) FROM miss_ledgers m WHERE m.board_id=b.id AND m.status='待补') AS 待补数,
+                  (SELECT COUNT(*) FROM unclosed_accounts a WHERE a.board_id=b.id AND a.status='挂账') AS 挂账数
+                FROM boards b ORDER BY b.id
+                """
+            ).fetchall()
+        )
 
 
 @router.post("/板卡")

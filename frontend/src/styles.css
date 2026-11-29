@@ -162,6 +162,34 @@ th { color: var(--muted); font-weight: 600; }
 .err { color: #f0a090; margin: 8px 0; }
 .ok { color: var(--ok); margin: 8px 0; }
 
+.light {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.light.on { background: var(--amber); box-shadow: 0 0 8px #e0a12acc; }
+.light.off { background: #3a3129; }
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--amber-dim);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sideread {
+  gap: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sideread b { color: var(--text); font-weight: 600; }
+
 .tick-strip {
   display: flex;
   gap: 6px;

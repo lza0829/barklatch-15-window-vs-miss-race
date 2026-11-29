@@ -5,6 +5,7 @@ export default function Writes() {
   const [boards, setBoards] = useState([]);
   const [rows, setRows] = useState([]);
   const [boardId, setBoardId] = useState(1);
+  const [side, setSide] = useState(null);
   const [payload, setPayload] = useState("cfg=1");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
@@ -14,6 +15,7 @@ export default function Writes() {
     try {
       setBoards(await api.boards());
       setRows(await api.writes());
+      setSide(await api.alignBoard(Number(boardId)));
     } catch (e) {
       setErr(String(e.message || e));
     }
@@ -21,7 +23,7 @@ export default function Writes() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [boardId]);
 
   const tryWrite = async () => {
     setErr("");
@@ -36,10 +38,12 @@ export default function Writes() {
     }
   };
 
+  const 挂账中 = (side?.未关闭账 || []).filter((a) => a.status === "挂账");
+
   return (
     <div className="page">
       <h1>业务写口</h1>
-      <p className="sub">试探板侧业务写。复位窗禁写或已扳闩时应拒写并留痕。</p>
+      <p className="sub">试探板侧业务写。开窗禁写；关窗落成后写口放行，未关闭账只作债务露出，不再见开窗色。</p>
       <div className="panel">
         <div className="row">
           <select value={boardId} onChange={(e) => setBoardId(Number(e.target.value))}>
@@ -55,6 +59,22 @@ export default function Writes() {
             刷新
           </button>
         </div>
+        {side && (
+          <div className="row sideread">
+            <span>
+              板侧旁读：闩态 <b>{side.板?.latch_state || "-"}</b>
+            </span>
+            <span>
+              窗 <b>{side.最近复位窗?.status || "-"}</b>
+            </span>
+            <span>
+              缺 <b>{side.最近漏喂?.status || "-"}</b>
+            </span>
+            <span>
+              挂账 <b>{挂账中.length ? `挂账中 ${挂账中.length} 笔` : "无"}</b>
+            </span>
+          </div>
+        )}
         {err && <div className="err">{err}</div>}
         {msg && <div className="ok">{msg}</div>}
       </div>

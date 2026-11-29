@@ -35,10 +35,37 @@ export default function Rules() {
     }
   };
 
+  const 碰撞规则 = rows.find((r) => r.key === "窗缺碰撞规则")?.value || "关窗优先";
+  const 切规则 = async (rule) => {
+    setErr("");
+    setMsg("");
+    try {
+      await api.setSetting({ key: "窗缺碰撞规则", value: rule });
+      setMsg(`窗缺碰撞规则 → ${rule}`);
+      await load();
+    } catch (e) {
+      setErr(String(e.message || e));
+    }
+  };
+
   return (
     <div className="page">
       <h1>板规</h1>
-      <p className="sub">默认超时、复位窗长、漏喂是否自动开立。旁读最近事件。</p>
+      <p className="sub">默认超时、复位窗长、漏喂是否自动开立。窗缺碰撞规则钉死默认「关窗优先」，可切对侧臂验另一套结论。</p>
+      <div className="panel">
+        <h3>窗缺碰撞规则 · 当前 {碰撞规则}</h3>
+        <div className="row">
+          <button className={碰撞规则 === "关窗优先" ? "" : "ghost"} onClick={() => 切规则("关窗优先")}>
+            关窗优先 · 挂未关闭账
+          </button>
+          <button className={碰撞规则 === "关缺优先" ? "" : "ghost"} onClick={() => 切规则("关缺优先")}>
+            关缺优先 · 打回关窗
+          </button>
+        </div>
+        <p className="sub" style={{ margin: 0 }}>
+          关窗优先：关窗落成，缺口挂未关闭账，待补格不清。关缺优先：关窗回执失败、窗保持开窗，碰撞桶记打回不记双成。
+        </p>
+      </div>
       <div className="panel">
         <div className="row">
           <input value={key} onChange={(e) => setKey(e.target.value)} />

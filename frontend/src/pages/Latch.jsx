@@ -38,11 +38,17 @@ export default function Latch() {
     setErr("");
     setMsg("");
     try {
-      await api.recover({ board_id: Number(boardId), reason: "人工恢复" });
-      setMsg("已恢复，世代+1");
+      const res = await api.recover({ board_id: Number(boardId), reason: "人工恢复" });
+      const r = res.关窗回执 || {};
+      setMsg(
+        r.碰撞
+          ? `已恢复，世代+1；窗缺对撞：${r.胜}胜，负方${r.负方回执}（桶#${r.桶}）`
+          : "已恢复，世代+1"
+      );
       await load();
     } catch (e) {
       setErr(String(e.message || e));
+      await load();
     }
   };
 

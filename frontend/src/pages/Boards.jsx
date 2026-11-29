@@ -75,6 +75,9 @@ export default function Boards() {
               <th>超时</th>
               <th>闩态</th>
               <th>世代</th>
+              <th>开窗旁读</th>
+              <th>待补旁读</th>
+              <th>挂账旁读</th>
               <th>最后喂狗</th>
               <th></th>
             </tr>
@@ -89,6 +92,9 @@ export default function Boards() {
                   <span className={`tag ${r.latch_state === "开闩" ? "open" : "tripped"}`}>{r.latch_state}</span>
                 </td>
                 <td className="mono">{r.feed_generation}</td>
+                <td className="mono">{r.开窗数 ? <span className="chip">{r.开窗数}</span> : "0"}</td>
+                <td className="mono">{r.待补数 ? <span className="chip">{r.待补数}</span> : "0"}</td>
+                <td className="mono">{r.挂账数 ? <span className="chip">{r.挂账数}</span> : "0"}</td>
                 <td className="mono">{r.last_feed_at}</td>
                 <td>
                   <button className="ghost" onClick={() => retire(r.id)}>

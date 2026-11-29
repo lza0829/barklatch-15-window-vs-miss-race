@@ -8,6 +8,7 @@ router = APIRouter(tags=["对读屏"])
 
 @router.get("/对读")
 def align_snapshot():
+    """对读双投影 + 碰撞桶 + 未关闭账：同屏互证，只读已落定状态。"""
     with db() as conn:
         boards = rows_to_list(conn.execute("SELECT * FROM boards ORDER BY id").fetchall())
         open_windows = rows_to_list(
@@ -15,6 +16,12 @@ def align_snapshot():
         )
         open_miss = rows_to_list(
             conn.execute("SELECT * FROM miss_ledgers WHERE status='待补' ORDER BY id").fetchall()
+        )
+        bucket = rows_to_list(
+            conn.execute("SELECT * FROM collision_bucket ORDER BY id DESC LIMIT 12").fetchall()
+        )
+        hanging = rows_to_list(
+            conn.execute("SELECT * FROM unclosed_accounts WHERE status='挂账' ORDER BY id").fetchall()
         )
         recent_feeds = rows_to_list(
             conn.execute("SELECT * FROM feed_ticks ORDER BY id DESC LIMIT 12").fetchall()
@@ -26,6 +33,8 @@ def align_snapshot():
             "板卡投影": boards,
             "开窗投影": open_windows,
             "待补漏喂": open_miss,
+            "碰撞桶投影": bucket,
+            "未关闭账投影": hanging,
             "近节拍": recent_feeds,
             "近写口": recent_writes,
         }
@@ -53,9 +62,23 @@ def align_board(board_id: int):
                 (board_id,),
             ).fetchone()
         )
+        accounts = rows_to_list(
+            conn.execute(
+                "SELECT * FROM unclosed_accounts WHERE board_id=? ORDER BY id DESC LIMIT 8",
+                (board_id,),
+            ).fetchall()
+        )
+        bucket = rows_to_list(
+            conn.execute(
+                "SELECT * FROM collision_bucket WHERE board_id=? ORDER BY id DESC LIMIT 8",
+                (board_id,),
+            ).fetchall()
+        )
         return {
             "板": board,
             "最近复位窗": win,
             "最近漏喂": miss,
             "最近节拍": last_feed,
+            "未关闭账": accounts,
+            "碰撞桶": bucket,
         }
